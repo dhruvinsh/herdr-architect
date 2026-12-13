@@ -1,0 +1,16 @@
+{
+  "place": "none",
+  "focusable": true,
+  "palette": [
+    {
+      "title": "Architect: open plan",
+      "command": "tab.new",
+      "args": {
+        "name": "Plan",
+        "mod": "architect",
+        "props": {}
+      },
+      "words": "plan review architecture d2"
+    }
+  ]
+}
