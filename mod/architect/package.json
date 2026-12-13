@@ -1,0 +1,11 @@
+{
+  "name": "herdr-architect-mod",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "architect": "bin/architect.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
