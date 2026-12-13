@@ -1,0 +1,13 @@
+jobs: {
+  shape: sql_table
+  id: uuid {constraint: primary_key}
+  status: text
+  tries: int
+  owner_id: uuid {constraint: foreign_key}
+}
+owners: {
+  shape: sql_table
+  id: uuid {constraint: primary_key}
+  name: text
+}
+jobs.owner_id -> owners.id

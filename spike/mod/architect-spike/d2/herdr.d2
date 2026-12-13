@@ -1,0 +1,46 @@
+vars: {
+  d2-config: {
+    theme: 200
+    theme-overrides: {
+      N1: "#eeeeef"
+      N2: "#96989c"
+      N3: "#65696f"
+      N4: "#414b5a"
+      N5: "#262c34"
+      N6: "#1f252d"
+      N7: "#111720"
+      B1: "#91b6ee"
+      B2: "#91b6ee"
+      B3: "#414b5a"
+      B4: "#262c34"
+      B5: "#1f252d"
+      B6: "#0e131b"
+      AA2: "#b9a0e2"
+      AA4: "#262c34"
+      AA5: "#1f252d"
+      AB4: "#262c34"
+      AB5: "#1f252d"
+    }
+  }
+}
+classes: {
+  service: {
+    shape: rectangle
+    style: {border-radius: 6; stroke-width: 2}
+  }
+  store: {shape: cylinder}
+  queue: {shape: queue}
+  person: {shape: person}
+  new: {
+    style: {stroke: "#89c5aa"; stroke-width: 3; font-color: "#89c5aa"}
+  }
+  changed: {
+    style: {stroke: "#d9be82"; stroke-width: 3; font-color: "#d9be82"}
+  }
+  removed: {
+    style: {stroke: "#e58c9a"; stroke-dash: 4; font-color: "#e58c9a"; opacity: 0.6}
+  }
+  unchanged: {
+    style: {stroke: "#414b5a"; stroke-width: 1}
+  }
+}

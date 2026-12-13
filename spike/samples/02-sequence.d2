@@ -1,0 +1,8 @@
+shape: sequence_diagram
+agent: Agent
+mod: Architect mod
+user: User
+agent -> mod: writes plan.d2
+mod -> mod: d2 render
+user -> mod: comments on "worker"
+mod -> agent: hc send (bracketed paste + Enter)

@@ -1,0 +1,16 @@
+...@styles
+
+direction: right
+backend: Backend platform {
+  api: Public API gateway {class: [service; changed]}
+  auth: Authentication service (OAuth 2.1) {class: [service; unchanged]}
+  db: Postgres {class: [store; unchanged]}
+  api -> auth: verifies tokens
+  api -> db: reads and writes
+}
+jobs: Job queue {class: [queue; new]}
+worker: Retry worker {class: [service; new]}
+cron: Nightly cron {class: [service; removed]}
+backend.api -> jobs: enqueue {style.stroke-dash: 4}
+jobs -> worker: drains
+cron -> backend.db: polls

@@ -1,0 +1,50 @@
+...@../mod/architect-spike/d2/herdr
+vars: {
+  d2-legend: {
+    a: New {class: new}
+    b: Changed {class: changed}
+    c: Removed {class: removed}
+  }
+}
+title: Plan overview {near: top-center; shape: text; style.font-size: 28}
+note: This sits bottom-right {near: bottom-right; shape: text}
+agent: Agent {icon: ./icons/agent.svg; shape: image}
+api: API {
+  class: [service; changed]
+  tooltip: The public gateway, rate limited
+  link: https://example.com/api
+}
+grid: Workers {
+  grid-columns: 3
+  w1: Worker 1 {class: [service; new]}
+  w2: Worker 2 {class: [service; new]}
+  w3: Worker 3 {class: [service; new]}
+  w4: Worker 4
+  w5: Worker 5
+  w6: Worker 6
+}
+doc: |md
+  ### Why
+  - keeps **retries** out of the api
+  - `jobs` table is the queue
+|
+agent -> api: calls
+api -> grid: enqueue
+api -> doc
+
+layers: {
+  detail: {
+    x -> y: detail layer
+  }
+}
+scenarios: {
+  outage: {
+    api.style.stroke: "#e58c9a"
+    api -> grid: fails {class: removed}
+  }
+}
+steps: {
+  s1: {
+    api -> grid.w1: step one
+  }
+}

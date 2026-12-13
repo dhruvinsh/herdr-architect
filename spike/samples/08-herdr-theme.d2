@@ -1,0 +1,41 @@
+vars: {
+  d2-config: {
+    theme-id: 200
+    theme-overrides: {
+      N1: "#eeeeef"
+      N2: "#96989c"
+      N3: "#65696f"
+      N4: "#414b5a"
+      N5: "#262c34"
+      N6: "#1f252d"
+      N7: "#111720"
+      B1: "#91b6ee"
+      B2: "#91b6ee"
+      B3: "#414b5a"
+      B4: "#262c34"
+      B5: "#1f252d"
+      B6: "#171d26"
+      AA2: "#b9a0e2"
+      AA4: "#262c34"
+      AA5: "#1f252d"
+      AB4: "#262c34"
+      AB5: "#1f252d"
+    }
+  }
+}
+...@styles
+
+direction: right
+backend: Backend platform {
+  api: Public API gateway {class: [service; changed]}
+  auth: Authentication service (OAuth 2.1) {class: [service; unchanged]}
+  db: Postgres {class: [store; unchanged]}
+  api -> auth: verifies tokens
+  api -> db: reads and writes
+}
+jobs: Job queue {class: [queue; new]}
+worker: Retry worker {class: [service; new]}
+cron: Nightly cron {class: [service; removed]}
+backend.api -> jobs: enqueue {style.stroke-dash: 4}
+jobs -> worker: drains
+cron -> backend.db: polls

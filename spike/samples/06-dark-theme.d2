@@ -1,0 +1,9 @@
+vars: {d2-config: {theme-id: 200}}
+...@styles
+gateway: Gateway {class: service}
+api: API {class: [service; changed]}
+worker: Worker {class: [service; new]}
+db: Database {class: store}
+q: Jobs {class: queue}
+gateway -> api -> db
+api -> q -> worker -> db
