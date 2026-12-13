@@ -1,0 +1,7 @@
+info: font Arial.ttf loaded
+info: font Arial Italic.ttf loaded
+info: font Arial Bold.ttf loaded
+info: font Arial Bold.ttf loaded
+info: font Courier New.ttf loaded
+warn: -:83:12: shape "sql_table" is deprecated and will be removed in D2 1.0. Use "sql-table" instead.
+success: successfully compiled - to - in 11.147417ms

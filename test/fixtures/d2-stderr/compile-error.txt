@@ -1,0 +1,6 @@
+info: font Arial.ttf loaded
+info: font Arial Italic.ttf loaded
+info: font Arial Bold.ttf loaded
+info: font Arial Bold.ttf loaded
+info: font Courier New.ttf loaded
+err: failed to compile -: -:85:10: unknown shape "hexagonnn"

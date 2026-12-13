@@ -1,0 +1,65 @@
+# The shared visual vocabulary of architect plans.
+# Colours come from the arch-* variables of the generated theme file, which is placed before this file.
+
+classes: {
+  service: {
+    shape: rectangle
+    style: {border-radius: 6; stroke: ${arch-line}; stroke-width: 2}
+  }
+  store: {
+    shape: cylinder
+    style: {stroke: ${arch-line}; stroke-width: 2}
+  }
+  queue: {
+    shape: queue
+    style: {stroke: ${arch-line}; stroke-width: 2}
+  }
+  person: {
+    shape: person
+    style: {stroke: ${arch-line}; stroke-width: 2}
+  }
+  external: {
+    shape: rectangle
+    style: {stroke: ${arch-external}; stroke-width: 2; stroke-dash: 3; font-color: ${arch-external}; border-radius: 6}
+  }
+  new: {
+    style: {stroke: ${arch-new}; stroke-width: 3; font-color: ${arch-new}}
+  }
+  changed: {
+    style: {stroke: ${arch-changed}; stroke-width: 3; font-color: ${arch-changed}}
+  }
+  removed: {
+    style: {stroke: ${arch-removed}; stroke-width: 2; stroke-dash: 4; font-color: ${arch-removed}; opacity: 0.6}
+  }
+}
+
+# Containers: label inside the top-left corner, so edges entering from above never cross it.
+**: {
+  &leaf: false
+  label.near: top-left
+  style: {font-size: 18}
+}
+
+# Tables: a header in the surface colour instead of d2's bright default.
+**: {
+  &shape: sql-table
+  style: {fill: ${arch-surface}; font-color: ${arch-fg}}
+}
+
+# Tables carrying a status: d2 paints a table's rows with its stroke colour, which hid every
+# column under the status colour. The status colour goes on the header instead.
+**: {
+  &shape: sql-table
+  &class: new
+  style: {fill: ${arch-new}; stroke: ${arch-surface}; font-color: ${arch-canvas}}
+}
+**: {
+  &shape: sql-table
+  &class: changed
+  style: {fill: ${arch-changed}; stroke: ${arch-surface}; font-color: ${arch-canvas}}
+}
+**: {
+  &shape: sql-table
+  &class: removed
+  style: {fill: ${arch-removed}; stroke: ${arch-surface}; font-color: ${arch-canvas}}
+}
