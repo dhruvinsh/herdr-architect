@@ -27,10 +27,9 @@ brew install d2 librsvg
 git clone https://github.com/jordyvanvorselen/herdr-architect.git
 cd herdr-architect
 ./scripts/install.sh
-
-# the /architect skill for Claude Code
-mkdir -p ~/.claude/skills && cp -R skill/architect ~/.claude/skills/
 ```
+
+This installs the Plan tab, the `architect` command and the `/architect` skill for Claude Code.
 
 Start a new Claude Code session in a Herdr terminal and ask for a plan:
 

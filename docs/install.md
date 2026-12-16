@@ -20,7 +20,7 @@ d2 draws the diagrams. librsvg keeps them sharp when you zoom in, and lets your 
 
 architect was tested with Herdr 0.1.21 and d2 0.11.0.
 
-## 1. Install the mod and the command
+## 1. Install
 
 ```sh
 git clone https://github.com/jordyvanvorselen/herdr-architect.git
@@ -30,19 +30,16 @@ cd herdr-architect
 
 The script:
 
-1. copies the mod to `~/.config/herdr-app/mods/architect`, replacing an older copy
-2. asks Herdr to check that the mod loads
-3. links the command to `~/.local/bin/architect`
-4. tells you if d2 or librsvg is missing
+1. stops with a message if Node or Herdr is missing
+2. copies the mod to `~/.config/herdr-app/mods/architect`, replacing an older copy
+3. asks Herdr to check that the mod loads
+4. links the command to `~/.local/bin/architect`
+5. copies the skill to `~/.claude/skills/architect`, if you use Claude Code
+6. tells you if d2 or librsvg is missing, or if `~/.local/bin` is not on your `PATH`
 
-Keep the cloned folder: you need it to update. If you moved Herdr's home with `HERDR_APP_HOME`, the script uses that folder.
+If you already have a different skill called `architect`, the script leaves it alone and says so.
 
-## 2. Add the skill to Claude Code
-
-```sh
-mkdir -p ~/.claude/skills
-cp -R skill/architect ~/.claude/skills/
-```
+Keep the cloned folder: you need it to update. If you moved Herdr's home with `HERDR_APP_HOME`, the script uses that folder. The same goes for `CLAUDE_CONFIG_DIR` and Claude Code.
 
 Start a new Claude Code session afterwards, so it finds the skill.
 
@@ -54,7 +51,7 @@ Any agent that runs in a Herdr terminal and can use the shell can write plans. T
 
 To make that permanent, put it in the instructions file your agent reads, such as `AGENTS.md`.
 
-## 3. Check that it works
+## 2. Check that it works
 
 In a Herdr terminal, open one of the example plans:
 
@@ -70,7 +67,7 @@ architect open
 
 > **Don't send or approve this demo plan.** A review goes to the terminal that ran `architect open`. Here that is your own shell, which could run the text as commands.
 
-## 4. Make your first plan
+## 3. Make your first plan
 
 Go to a project in a Herdr terminal, start Claude Code and ask:
 
@@ -87,24 +84,19 @@ From the cloned folder:
 ```sh
 git pull
 ./scripts/install.sh
-cp -R skill/architect ~/.claude/skills/
 ```
 
 Herdr reloads the mod by itself. Your plans and drafts stay.
 
 ## Uninstall
 
-```sh
-rm ~/.local/bin/architect
-rm -r ~/.config/herdr-app/mods/architect
-rm -r ~/.claude/skills/architect
-```
-
-This keeps your drafts, the versions you reviewed and your preferences. To delete those too:
+From the cloned folder:
 
 ```sh
-rm -r ~/.config/herdr-app/data/architect
+./scripts/uninstall.sh
 ```
+
+This keeps your drafts, the versions you reviewed and your preferences. To delete those too, run `./scripts/uninstall.sh --purge`.
 
 Plans in your projects stay in their `.architect` folders.
 
@@ -117,11 +109,11 @@ Plans in your projects stay in their `.architect` folders.
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-**`herdr-app: command not found` during the install**
-The script needs Herdr's command line tool to check the mod, and stops without it. Make sure `herdr-app --version` works, then run `./scripts/install.sh` again.
+**The install says "herdr-app is not on your PATH"**
+The script needs Herdr's command line tool to check the mod. Make sure `herdr-app --version` works, then run `./scripts/install.sh` again.
 
 **Claude Code doesn't know `/architect`**
-Check that `~/.claude/skills/architect/SKILL.md` exists, then start a new session.
+Check that `~/.claude/skills/architect/SKILL.md` exists, then start a new session. If it's missing, run `./scripts/install.sh` again and read its notes.
 
 **The Plan tab says "d2 is not installed"**
 Run `brew install d2` and reopen the tab.
