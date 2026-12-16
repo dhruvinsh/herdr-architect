@@ -1,0 +1,122 @@
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+/** A throwaway home with a stand-in herdr-app, so the scripts never touch the real install. */
+function home(t, { claude = true, herdr = true } = {}) {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "architect-install-")));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, "tools"));
+  symlinkSync(process.execPath, join(dir, "tools/node"));
+  if (herdr) {
+    writeFileSync(join(dir, "tools/herdr-app"), "#!/bin/sh\nexit 0\n");
+    chmodSync(join(dir, "tools/herdr-app"), 0o755);
+  }
+  if (claude) mkdirSync(join(dir, ".claude"));
+  const run = (script, ...args) => {
+    const r = spawnSync("/bin/sh", [join(REPO, "scripts", script), ...args], {
+      encoding: "utf8",
+      env: { HOME: dir, PATH: join(dir, "tools") + ":/usr/bin:/bin" },
+    });
+    return { code: r.status, out: r.stdout + r.stderr };
+  };
+  return {
+    dir, run,
+    path: (p) => join(dir, p),
+    mod: join(dir, ".config/herdr-app/mods/architect"),
+    data: join(dir, ".config/herdr-app/data/architect"),
+    link: join(dir, ".local/bin/architect"),
+    skill: join(dir, ".claude/skills/architect/SKILL.md"),
+  };
+}
+
+const ours = readFileSync(join(REPO, "skill/architect/SKILL.md"), "utf8");
+
+describe("install.sh", () => {
+  test("installs the mod, the command and the skill in one go", (t) => {
+    const h = home(t);
+    const r = h.run("install.sh");
+    assert.equal(r.code, 0, r.out);
+    assert.ok(existsSync(join(h.mod, "main.js")));
+    assert.ok(lstatSync(h.link).isSymbolicLink());
+    assert.equal(readFileSync(h.skill, "utf8"), ours);
+  });
+
+  test("updates an older copy of the skill", (t) => {
+    const h = home(t);
+    mkdirSync(dirname(h.skill), { recursive: true });
+    writeFileSync(h.skill, "old text that runs architect guide");
+    h.run("install.sh");
+    assert.equal(readFileSync(h.skill, "utf8"), ours);
+  });
+
+  test("never overwrites someone's own skill that happens to be called architect", (t) => {
+    const h = home(t);
+    mkdirSync(dirname(h.skill), { recursive: true });
+    writeFileSync(h.skill, "my house designs");
+    const r = h.run("install.sh");
+    assert.equal(r.code, 0, r.out);
+    assert.equal(readFileSync(h.skill, "utf8"), "my house designs");
+    assert.match(r.out, /another skill/);
+  });
+
+  test("works without Claude Code, because any agent can follow the guide", (t) => {
+    const h = home(t, { claude: false });
+    const r = h.run("install.sh");
+    assert.equal(r.code, 0, r.out);
+    assert.ok(!existsSync(h.path(".claude")), "no Claude folder is made for someone who does not use it");
+  });
+
+  test("stops before it copies anything when Herdr is missing", (t) => {
+    const h = home(t, { herdr: false });
+    const r = h.run("install.sh");
+    assert.equal(r.code, 1);
+    assert.match(r.out, /herdr-app is not on your PATH/);
+    assert.ok(!existsSync(h.mod));
+  });
+});
+
+describe("uninstall.sh", () => {
+  test("removes what install.sh added and keeps the person's drafts and preferences", (t) => {
+    const h = home(t);
+    h.run("install.sh");
+    mkdirSync(h.data, { recursive: true });
+    writeFileSync(join(h.data, "AGENTS.local.md"), "three views at most");
+    const r = h.run("uninstall.sh");
+    assert.equal(r.code, 0, r.out);
+    for (const p of [h.mod, h.link, dirname(h.skill)]) assert.ok(!existsSync(p), p);
+    assert.ok(existsSync(join(h.data, "AGENTS.local.md")));
+  });
+
+  test("--purge deletes the drafts and preferences too", (t) => {
+    const h = home(t);
+    h.run("install.sh");
+    mkdirSync(h.data, { recursive: true });
+    assert.equal(h.run("uninstall.sh", "--purge").code, 0);
+    assert.ok(!existsSync(h.data));
+  });
+
+  test("a mistyped option removes nothing", (t) => {
+    const h = home(t);
+    h.run("install.sh");
+    assert.equal(h.run("uninstall.sh", "--prune").code, 2);
+    assert.ok(existsSync(h.mod));
+  });
+
+  test("leaves a command and a skill of the same name alone when they are not ours", (t) => {
+    const h = home(t);
+    mkdirSync(dirname(h.link), { recursive: true });
+    writeFileSync(h.link, "someone else's tool");
+    mkdirSync(dirname(h.skill), { recursive: true });
+    writeFileSync(h.skill, "my house designs");
+    assert.equal(h.run("uninstall.sh").code, 0);
+    assert.ok(existsSync(h.link));
+    assert.ok(existsSync(h.skill));
+  });
+});

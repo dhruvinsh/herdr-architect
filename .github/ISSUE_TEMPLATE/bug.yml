@@ -1,0 +1,42 @@
+name: Bug report
+description: Something doesn't work as the docs say
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please remove private project names from plans, logs and screenshots before you post them.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again?
+      placeholder: |
+        1. Open this plan with architect open
+        2. Click …
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: A plan.md that shows it
+      description: The smaller, the better. Leave this empty if the plan doesn't matter.
+      render: markdown
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Run the command below and paste what it prints.
+      value: |
+        sw_vers -productVersion; herdr-app --version; d2 --version; node --version
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Output of architect check, screenshots, or mod errors from herdr-app status.

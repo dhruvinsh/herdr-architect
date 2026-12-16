@@ -1,0 +1,40 @@
+# Contributing
+
+Bug reports, ideas and pull requests are welcome. For anything larger than a small fix, open an issue first, so we can agree on the approach before you put time into it.
+
+## Report a bug
+
+Use the [bug report form](https://github.com/jordyvanvorselen/herdr-architect/issues/new?template=bug.yml). A small `plan.md` that shows the problem helps the most. Remove private names from plans, logs and screenshots before you post them.
+
+## Set up
+
+You need macOS, Node 20 or newer, the Herdr desktop app and d2 (`brew install d2 librsvg`). There are no npm packages to install.
+
+```sh
+npm test             # unit tests; the ones that draw diagrams use your local d2
+./scripts/sync.sh    # copy the mod to Herdr, which reloads it
+```
+
+Herdr doesn't reload a mod that is a symlink, so run `sync.sh` after each change.
+
+## Where things are
+
+| Folder | What it holds |
+|---|---|
+| `mod/architect/core` | Logic shared by the Plan tab and the command line. Plain JavaScript: no imports from Herdr or Node. |
+| `mod/architect/ui` | The Plan tab and its dialogs |
+| `mod/architect/bin` | The `architect` command |
+| `mod/architect/AGENTS.md`, `reference`, `examples` | The guide that agents follow |
+| `skill` | The Claude Code skill |
+| `docs/internal` | The spec, design notes and the manual test |
+
+## Before you open a pull request
+
+- Run `npm test`. New behaviour in `core` needs a test.
+- Put the reason for a rule in the test's name instead of in a code comment. Keep comments for workarounds a test can't explain.
+- Don't add dependencies. The project has none, and that keeps installing simple.
+- If you changed the Plan tab, go through the steps in [MANUAL-TEST.md](docs/internal/MANUAL-TEST.md) that your change touches, and add a screenshot.
+- If you changed the plan format or a check, update `mod/architect/AGENTS.md` too, because agents learn the format from it.
+- Start commit messages with `feat:`, `fix:`, `docs:`, `test:` or `chore:`.
+
+Contributions are released under the [MIT license](LICENSE).
