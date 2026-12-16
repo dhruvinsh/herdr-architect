@@ -11,7 +11,7 @@ export class ConfirmApprove {
   }
 
   yes() {
-    post(this.p.key, { type: "confirm-approve" });
+    post(this.p.key, { type: "confirm-send", confirmed: [...(this.p.confirmed ?? []), "errors"] });
     closeOverlay(this.p.overlay);
   }
 

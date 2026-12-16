@@ -90,6 +90,17 @@ export function checksWarning(issues = []) {
   return n ? `${n} ${n === 1 ? "error" : "errors"} in checks` : null;
 }
 
+/**
+ * What the person must confirm before a send goes out, or null when it can go: "terminal" when the target runs
+ * no agent (a shell would run the pasted review as commands), "errors" when an approval has failing checks.
+ * `origin` is {address, agent}; `confirmed` lists what was already confirmed for this send.
+ */
+export function sendBlocker({ origin, action, errors = 0, confirmed = [] }) {
+  if (origin.address && !origin.agent && !confirmed.includes("terminal")) return "terminal";
+  if (action.kind === "approve" && errors > 0 && !confirmed.includes("errors")) return "errors";
+  return null;
+}
+
 /** How a terminal's address reads in props: "t1kv" stays, "machine/t1kv" stays. */
 export function liveTarget(candidates, isAlive) {
   return candidates.find((c) => c && isAlive(c)) ?? null;

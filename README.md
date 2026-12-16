@@ -157,6 +157,7 @@ architect has no npm dependencies and makes no network requests. Diagrams are dr
 | "d2 is not installed" | Run `brew install d2` and reopen the tab. |
 | Blurry diagrams when zoomed in | Run `brew install librsvg` and reopen the tab. |
 | "No agent linked" or "The agent that opened this plan is gone" | Send anyway. Herdr asks which agent should get the review. |
+| "No agent is running in that terminal" | The plan was opened from a plain shell, or the agent has stopped. Choose **Pick an agent**. A shell could run the review as commands. |
 | "This view does not compile" | The tab shows d2's message and the line. Ask the agent to run `architect check` and fix it. |
 
 More in the [install guide](docs/install.md#if-something-goes-wrong).

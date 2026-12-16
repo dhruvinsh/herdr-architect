@@ -105,7 +105,7 @@ Full tab, three columns plus a footer:
 
 Behaviour:
 
-- **Send review** composes a Markdown review (decisions with the chosen option, comments each quoted with its target: view id + object label, or step number), writes it to `.architect/review.md`, snapshots the current plan as the reviewed version, and delivers it with `hc send <origin terminal>`. If the origin terminal is unknown or gone, let the person pick one of the agents in the current space. Surface hc errors as a toast.
+- **Send review** composes a Markdown review (decisions with the chosen option, comments each quoted with its target: view id + object label, or step number), writes it to `.architect/review.md`, snapshots the current plan as the reviewed version, and delivers it with `hc send <origin terminal>`. If the origin terminal is unknown or gone, let the person pick one of the agents in the current space. If it is alive but runs no agent, ask first: a shell would run the pasted text as commands. The dialog offers the agent picker (the default), sending anyway and cancelling. Surface hc errors as a toast.
 - **Approve** sends a short approval message naming the version.
 - **Revisions**: when plan.md changes after a send, the version increments. Diff against the last sent snapshot: views by source, objects by id and label (new / removed / changed), steps and decisions by id and text.
 - State survives hot reload and app restart (state.json + localStorage as AGENTS.md prescribes).

@@ -65,7 +65,7 @@ architect open
 
 `architect check` prints `No problems.` and a Plan tab opens with four views.
 
-> **Don't send or approve this demo plan.** A review goes to the terminal that ran `architect open`. Here that is your own shell, which could run the text as commands.
+This plan is only for looking around. A review goes to the terminal that ran `architect open`, and here that is your own shell, which could run the text as commands. If you click **Send review** or **Approve plan**, architect warns you first. Choose **Cancel**.
 
 ## 3. Make your first plan
 

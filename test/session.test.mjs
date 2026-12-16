@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import {
   emptySession, parseSession, bumpVersion, baseVersion, chooseOption, upsertComment, removeComment, pruneDraft,
-  recordSend, sendState, liveTarget, planPathForAgent, ago, checksWarning,
+  recordSend, sendState, liveTarget, planPathForAgent, ago, checksWarning, sendBlocker,
 } from "../mod/architect/core/session.js";
 import { parsePlan } from "../mod/architect/core/plan.js";
 import { primaryAction } from "../mod/architect/core/review.js";
@@ -101,6 +101,35 @@ describe("sending", () => {
     assert.equal(ago(0, 3 * 60_000), "3 min ago");
     assert.equal(ago(0, 2 * 3600_000), "2 h ago");
     assert.equal(ago(0, 3 * 86400_000), "3 d ago");
+  });
+});
+
+describe("what a send asks first", () => {
+  const review = { kind: "send" }, approve = { kind: "approve" };
+  const agent = { address: "t1", agent: { status: "idle" } }, shell = { address: "t1" };
+
+  test("a review to a running agent goes out without a question, even with errors in the checks", () => {
+    assert.equal(sendBlocker({ origin: agent, action: review, errors: 2 }), null);
+  });
+
+  test("a terminal without an agent is asked about first, because a shell would run the review as commands", () => {
+    assert.equal(sendBlocker({ origin: shell, action: review }), "terminal");
+    assert.equal(sendBlocker({ origin: shell, action: approve }), "terminal");
+    assert.equal(sendBlocker({ origin: shell, action: review, confirmed: ["terminal"] }), null);
+  });
+
+  test("approving over errors asks once", () => {
+    assert.equal(sendBlocker({ origin: agent, action: approve, errors: 1 }), "errors");
+    assert.equal(sendBlocker({ origin: agent, action: approve, errors: 1, confirmed: ["errors"] }), null);
+  });
+
+  test("confirming one risk does not confirm the other", () => {
+    assert.equal(sendBlocker({ origin: shell, action: approve, errors: 1, confirmed: ["terminal"] }), "errors");
+    assert.equal(sendBlocker({ origin: shell, action: approve, errors: 1, confirmed: ["errors"] }), "terminal");
+  });
+
+  test("with no terminal at all there is nothing to confirm: the agent picker opens instead", () => {
+    assert.equal(sendBlocker({ origin: { address: null }, action: review }), null);
   });
 });
 

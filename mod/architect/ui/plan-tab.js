@@ -12,7 +12,7 @@ import { diffPlans } from "../core/diff.js";
 import { canonicalObjectId } from "../core/hits.js";
 import {
   parseSession, bumpVersion, baseVersion, chooseOption, upsertComment, removeComment, pruneDraft, recordSend,
-  liveTarget, planPathForAgent,
+  liveTarget, planPathForAgent, sendBlocker,
 } from "../core/session.js";
 import { zoomAt } from "../core/viewport.js";
 import { ScrollHandle } from "gpui-base";
@@ -282,7 +282,8 @@ export class PlanTab {
 
   async receive(msg, cx) {
     if (!msg || !this.session) return;
-    if (msg.type === "confirm-approve") this.send(cx, { confirmed: true });
+    if (msg.type === "confirm-send") this.send(cx, { confirmed: msg.confirmed });
+    else if (msg.type === "pick-instead") this.pickAgent(this.primary().kind, cx);
     else if (msg.type === "comment") this.update(cx, upsertComment(this.session, msg));
     else if (msg.type === "delete") this.update(cx, removeComment(this.session, msg.id));
     else if (msg.type === "pick") {
@@ -326,16 +327,22 @@ export class PlanTab {
     return primaryAction({ plan: this.plan, chosen: this.session?.chosen ?? {}, comments: this.session?.comments ?? [] });
   }
 
-  send(cx, { confirmed = false } = {}) {
+  send(cx, { confirmed = [] } = {}) {
     if (!this.plan || !this.session || this.busy) return;
     const action = this.primary();
     const errors = this.errorCount();
-    // The checks advise the agent; they never block the person. Approving over errors asks once.
-    if (action.kind === "approve" && errors > 0 && !confirmed) {
-      openOverlay({ mod: "architect", kind: "dialog", width: 420, height: 210, props: { kind: "confirm-approve", key: this.key, errors, version: this.session.version } });
+    const origin = this.originState();
+    const blocker = sendBlocker({ origin, action, errors, confirmed });
+    if (blocker === "terminal") {
+      openOverlay({ mod: "architect", kind: "dialog", width: 460, height: 220, props: { kind: "confirm-terminal", key: this.key, confirmed, label: origin.label, purpose: action.kind } });
       return;
     }
-    const address = this.originState().address;
+    // The checks advise the agent; they never block the person. Approving over errors asks once.
+    if (blocker === "errors") {
+      openOverlay({ mod: "architect", kind: "dialog", width: 420, height: 210, props: { kind: "confirm-approve", key: this.key, confirmed, errors, version: this.session.version } });
+      return;
+    }
+    const address = origin.address;
     if (!address) { this.pickAgent(action.kind, cx); return; }
     cx.spawn(async (cx) => { await this.deliver(action.kind, address, cx); cx.notify(); });
   }
@@ -344,7 +351,7 @@ export class PlanTab {
     const space = spaces().find((s) => s.active)?.id ?? null;
     const shown = agents().filter((a) => a.space === space).length || agents().length;
     const height = Math.min(460, 196 + Math.max(1, shown) * 58);
-    openOverlay({ mod: "architect", kind: "dialog", width: 440, height, props: { kind: "pick-agent", key: this.key, purpose, space } });
+    openOverlay({ mod: "architect", kind: "dialog", width: 440, height, props: { kind: "pick-agent", key: this.key, purpose, space, gone: !!this.terminal && !this.isAlive(this.terminal) } });
   }
 
   async deliver(kind, address, cx) {
@@ -502,7 +509,7 @@ export class PlanTab {
     for (const a of [].concat(actions)) {
       if (a.view != null) this.selectView(a.view, cx);
       if (a.step !== undefined) { this.selectedStep = a.step; this.revealStep(); }
-      if (a.primary) this.send(cx, { confirmed: !!a.confirmed });
+      if (a.primary) this.send(cx, { confirmed: a.confirmed ?? [] });
       if (a.hover !== undefined) this.hover = a.hover;
       if (a.zoom) { const v = this.plan.views[this.viewIndex]; this.setZoom(v, { zoom: a.zoom, pan: a.pan ?? { x: 0, y: 0 } }, cx); }
       if (a.choose) for (const [id, i] of Object.entries(a.choose)) this.session = chooseOption(this.session, id, i);
