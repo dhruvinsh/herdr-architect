@@ -171,6 +171,10 @@ npm test             # needs d2
 
 `mod/architect/core` holds the logic shared by the tab and the command line, `ui` the Plan tab, and `bin` the CLI. [`docs/internal`](docs/internal) has the spec, the decisions behind it and the checks that need a person. Want to change something? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Changes
+
+See the [changelog](CHANGELOG.md).
+
 ## License
 
 [MIT](LICENSE)
