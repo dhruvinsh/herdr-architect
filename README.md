@@ -20,16 +20,27 @@ Agents usually plan in long text. You skim it, approve it, and find the misunder
 
 ## Quick start
 
-You need macOS, the Herdr desktop app and Node 20 or newer.
+You need macOS, the Herdr desktop app and Node 20 or newer. Install the diagram tools first:
 
 ```sh
 brew install d2 librsvg
+```
+
+Then ask an agent in Herdr:
+
+```
+Add the mod at github.com/jordyvanvorselen/herdr-architect and run its setup
+```
+
+Or do it yourself:
+
+```sh
 git clone https://github.com/jordyvanvorselen/herdr-architect.git
 cd herdr-architect
 ./scripts/install.sh
 ```
 
-This installs the Plan tab, the `architect` command and the `/architect` skill for Claude Code.
+Either way you get the Plan tab, the `architect` command and the `/architect` skill for Claude Code.
 
 Start a new Claude Code session in a Herdr terminal and ask for a plan:
 
@@ -105,7 +116,7 @@ The agent describes structure only. Colours come from your Herdr theme, so every
 - **Shape is the kind of thing:** `service`, `store`, `queue`, `person` or `external`.
 - **Colour is what happens to it:** `new`, `changed` or `removed`.
 
-The usual views are *What changes*, *How it flows*, *What data*, *What states* and *What order*. The agent picks the ones the plan needs and can invent another. There are three full plans in [`mod/architect/examples`](mod/architect/examples).
+The usual views are *What changes*, *How it flows*, *What data*, *What states* and *What order*. The agent picks the ones the plan needs and can invent another. There are three full plans in [`mods/architect/examples`](mods/architect/examples).
 
 ### Plans are checked before you see them
 
@@ -126,6 +137,7 @@ The agent uses these commands, and you can too. Each one works on `./.architect/
 | `architect render --out <dir>` | Writes every view as SVG and PNG. `--light` for a light theme, `--scale N` for the PNG size. |
 | `architect open` | Opens the Plan tab. Reviews go to the terminal you run it from. `--dry-run` only prints the command. |
 | `architect guide` | Prints the path of the guide that agents follow. |
+| `architect setup` | Links this command and installs the Claude Code skill. `install.sh` runs it for you. |
 
 Exit codes: `0` is fine, `1` means the plan has errors or the command failed, `2` means the command was used wrongly.
 
@@ -154,6 +166,7 @@ architect has no npm dependencies and makes no network requests. Diagrams are dr
 | You see | Do this |
 |---|---|
 | `architect: command not found` | Add `~/.local/bin` to your `PATH`. |
+| "One step left" | The mod is there but the command isn't. Run the line the tab shows. |
 | "d2 is not installed" | Run `brew install d2` and reopen the tab. |
 | Blurry diagrams when zoomed in | Run `brew install librsvg` and reopen the tab. |
 | "No agent linked" or "The agent that opened this plan is gone" | Send anyway. Herdr asks which agent should get the review. |
@@ -169,7 +182,7 @@ npm test             # needs d2
 ./scripts/sync.sh    # copy the mod to Herdr, which reloads it
 ```
 
-`mod/architect/core` holds the logic shared by the tab and the command line, `ui` the Plan tab, and `bin` the CLI. [`docs/internal`](docs/internal) has the spec, the decisions behind it and the checks that need a person. Want to change something? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+`mods/architect/core` holds the logic shared by the tab and the command line, `ui` the Plan tab, and `bin` the CLI. [`docs/internal`](docs/internal) has the spec, the decisions behind it and the checks that need a person. Want to change something? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Changes
 

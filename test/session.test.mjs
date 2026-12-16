@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import {
   emptySession, parseSession, bumpVersion, baseVersion, chooseOption, upsertComment, removeComment, pruneDraft,
   recordSend, sendState, liveTarget, planPathForAgent, ago, checksWarning, sendBlocker,
-} from "../mod/architect/core/session.js";
-import { parsePlan } from "../mod/architect/core/plan.js";
-import { primaryAction } from "../mod/architect/core/review.js";
+} from "../mods/architect/core/session.js";
+import { parsePlan } from "../mods/architect/core/plan.js";
+import { primaryAction } from "../mods/architect/core/review.js";
 import { planText } from "./helpers.mjs";
 
 const plan = parsePlan(planText());
@@ -21,6 +21,14 @@ describe("versions", () => {
     assert.equal(v2.version, 2);
     assert.equal(bumpVersion(v2, "cccc").version, 2, "v2 is not yet sent, so further edits are still v2");
     assert.equal(baseVersion(v2), 1, "v2 is compared with v1, the version the person reviewed");
+  });
+
+  test("a revision saved while the send was still finishing counts once the send is recorded, and only once", () => {
+    const sending = bumpVersion(emptySession(), "bbbb");
+    assert.equal(sending.version, 1, "nothing was sent yet");
+    const v2 = bumpVersion(recordSend(sending, { kind: "review", hash: "aaaa", terminal: "t1" }), "bbbb");
+    assert.equal(v2.version, 2);
+    assert.equal(bumpVersion(v2, "bbbb"), v2, "loading the same text again changes nothing");
   });
 
   test("an unchanged plan after a send keeps its version and shows no diff", () => {
