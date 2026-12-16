@@ -170,3 +170,7 @@ npm test             # needs d2
 ```
 
 `mod/architect/core` holds the logic shared by the tab and the command line, `ui` the Plan tab, and `bin` the CLI. [SPEC.md](SPEC.md) describes the design, [BUILD-NOTES.md](BUILD-NOTES.md) the decisions behind it, and [MANUAL-TEST.md](MANUAL-TEST.md) the checks that need a person.
+
+## License
+
+[MIT](LICENSE)
