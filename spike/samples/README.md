@@ -1,6 +1,6 @@
 # Spike samples
 
-Rendered with d2 0.11.0 during the spike (second pass). See SPIKE.md sections 3 and B–G.
+Rendered with d2 0.11.0 during the spike (second pass). See docs/internal/SPIKE.md sections 3 and B–G.
 
 - `styles.d2`: first-pass shared classes (fills that only suit a dark background). The theme-aware version is
   `../mod/architect-spike/d2/herdr.d2` (Herdr "ink" theme overrides, kinds and status classes).

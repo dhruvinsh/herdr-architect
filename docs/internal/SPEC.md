@@ -17,7 +17,8 @@ mod/architect/            the mod, self-contained; scripts/sync.sh copies it to 
   AGENTS.md  reference/*.md  examples/*/plan.md      the guide agents read (written by the docs phase)
 test/*.test.mjs           node --test, covering core/ and the CLI
 scripts/sync.sh  scripts/install.sh
-SPEC.md  SPIKE.md  spike/ (history, not shipped)
+docs/internal/            this spec, SPIKE.md, BUILD-NOTES.md, MANUAL-TEST.md
+spike/                    the first experiments (history, not shipped)
 ```
 
 Symlinked mods never hot-reload (SPIKE.md), so development uses `scripts/sync.sh` (copy). Never write generated files into the mod folder at run time: it reloads the mod and wipes its state.
