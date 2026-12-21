@@ -1,8 +1,13 @@
 // File helpers over Herdr's fs functions: writes go under ~/.config/herdr-app only, exec for the rest.
-import { exec, readTextFile, writeTextFile, appHome, home } from "herdr";
+import { exec, readTextFile, writeTextFile, appHome, home, window as appWindow } from "herdr";
 
 export const MOD_DIR = () => appHome() + "/mods/architect";
 export const DATA_ROOT = () => appHome() + "/data/architect";
+
+/** The name of the modifier key for shortcuts; there is no window during `herdr-app check`. */
+export function modKey() {
+  return appWindow()?.platform === "macos" ? "⌘" : "Ctrl+";
+}
 
 /** A path as a person would type it, with ~ for the home folder. */
 export function tildePath(path) {

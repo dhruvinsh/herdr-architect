@@ -21,8 +21,6 @@ import { probeTools, hasCommand, compileView, rasterise, pngScale, pruneRenders 
 import { subscribe } from "./bus.js";
 import { renderTab } from "./layout.js";
 
-let toolsOnce = null; // one probe per source version, shared by copies
-
 export class PlanTab {
   init(view, cx) {
     this.view = view;
@@ -96,8 +94,7 @@ export class PlanTab {
       await ensureDir(this.dataDir + "/snapshots");
       this.session = parseSession(await readText(this.dataDir + "/state.json"));
       this.classes = await readText(MOD_DIR() + "/d2/classes.d2");
-      toolsOnce ??= probeTools();
-      this.tools = await toolsOnce;
+      this.tools = await probeTools();
       // Test hook: props {debug: true, simulate: "no-d2" | "no-rsvg"} stands in for an uninstalled tool.
       const sim = this.debug ? props()?.simulate : null;
       if (sim === "no-d2") this.tools = { ...this.tools, d2: null };
@@ -170,7 +167,7 @@ export class PlanTab {
       let result;
       if (!v.d2BlockCount) result = { ok: false, noBlock: true, diagnostics: [] };
       else if (!this.tools?.d2) result = { ok: false, noD2: true, diagnostics: [] };
-      else result = await compileView({ view: v, theme: themeText, classes: this.classes ?? "", rendersDir: this.rendersDir, d2: this.tools.d2 });
+      else result = await compileView({ view: v, theme: themeText, classes: this.classes ?? "", rendersDir: this.rendersDir, d2: this.tools.d2, fonts: this.tools.fonts });
       if (gen !== this.gen) return;
       this.compiled[v.id] = { ...result, source: v.source };
       cx.notify();
@@ -200,7 +197,7 @@ export class PlanTab {
     if (this.tools?.d2) {
       for (const v of before.views) {
         if (!v.d2BlockCount) continue;
-        const r = await compileView({ view: v, theme: themeText, classes: this.classes ?? "", rendersDir: this.rendersDir, d2: this.tools.d2 });
+        const r = await compileView({ view: v, theme: themeText, classes: this.classes ?? "", rendersDir: this.rendersDir, d2: this.tools.d2, fonts: this.tools.fonts });
         if (gen !== this.gen) return;
         if (r.ok) beforeHits[v.id] = r.hits;
       }

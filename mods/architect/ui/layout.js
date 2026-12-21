@@ -3,9 +3,10 @@ import { TextView } from "gpui-base";
 import { settings } from "herdr";
 import { changedViewIds, viewBanner } from "../core/diff.js";
 import { lintSummary } from "../core/lint.js";
+import { INSTALL_URLS } from "../core/tools.js";
 import { sendState, ago, checksWarning } from "../core/session.js";
 import { div, h_flex, v_flex, alpha, statusColor, changeColor, sectionLabel, dot, icon, button, iconButton, pill, divider } from "./style.js";
-import { MOD_DIR, tildePath } from "./files.js";
+import { MOD_DIR, modKey, tildePath } from "./files.js";
 import { renderDiagram, diagramCard, onWindowMove, onWindowUp, uiZoom } from "./diagram.js";
 import { windowToMod } from "../core/viewport.js";
 
@@ -54,7 +55,7 @@ function noPlan(tab, t) {
   const list = tab.candidates;
   if (tab.needsSetup && !list?.length) {
     return centred(t, emptyCard(t, "One step left",
-      "The Plan tab is installed, but your agent can't find the architect command yet. Run this once in a terminal. It links the command and adds the /architect skill to Claude Code.",
+      "The Plan tab is installed, but your agent can't find the architect command yet. Run this once in a terminal. It links the command and adds the architect skill to Claude Code, OpenCode, Pi and Hermes.",
       code(t, "node " + tildePath(MOD_DIR()) + "/bin/architect.mjs setup")));
   }
   let extra;
@@ -164,9 +165,9 @@ function diagramArea(tab, view, t, size) {
   if (!tab.tools) return diagramCard(t, size.width, div().text_color(t.dim).child("Checking for d2…"));
   if (c?.noD2 || (!c && !tab.tools.d2)) {
     return diagramCard(t, size.width, v_flex().gap(10)
-      .child(div().text_size(14).font_semibold().child("d2 is not installed"))
-      .child(div().text_size(12.5).text_color(t.muted).child("The Plan tab draws diagrams with d2. Install it, then reopen this tab:"))
-      .child(code(t, "brew install d2"))
+      .child(div().text_size(14).font_semibold().child("d2 was not found"))
+      .child(div().text_size(12.5).text_color(t.muted).child("The Plan tab draws diagrams with d2, and it is not on your PATH. Install it, then reopen this tab:"))
+      .child(code(t, INSTALL_URLS.d2))
       .child(sourceBlock(t, view.source)), { tone: t.ansi3 });
   }
   if (c?.noBlock) {
@@ -201,7 +202,7 @@ function legend(tab, t) {
   return h_flex().pt(12).gap(16).items_center().text_size(11.5).text_color(t.dim)
     .child(item("new", "new")).child(item("changed", "changed")).child(item("removed", "removed"))
     .child(div().flex_1())
-    .child(div().child(tab.tools && !tab.tools.rsvg ? "brew install librsvg for sharper zoom" : "Click a box or an arrow to comment  ·  ⌘ scroll or pinch to zoom"));
+    .child(div().child(tab.tools && !tab.tools.rsvg ? "Install librsvg (rsvg-convert) for sharper zoom" : `Click a box or an arrow to comment  ·  ${modKey()}scroll or pinch to zoom`));
 }
 
 // ---------- right column ----------
