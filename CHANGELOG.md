@@ -4,6 +4,7 @@ Notable changes to architect. Versions follow [semantic versioning](https://semv
 
 ## Unreleased
 
+- **Plans on another machine.** A Plan tab in a space on an SSH machine reads the plan there, and sends the review and `review.md` back there. Before, it looked for the path on your own computer and kept waiting. Diagrams are drawn on your computer, so d2 is needed there.
 - **The skill works in OpenCode, Pi and Hermes too.** `architect setup` installs it for every agent it finds, not just Claude Code, and uninstalling removes it from each. With the install prompt, any other agent puts the skill in its own skills folder.
 - **Works on Linux as well as macOS.** d2 and rsvg-convert are found however they were installed, including through mise and other version managers that only your shell knows about.
 - Diagrams use an installed font found through fontconfig when macOS's Arial is not there.

@@ -160,6 +160,7 @@ architect has no npm dependencies and makes no network requests. Diagrams are dr
 ## Good to know
 
 - It works wherever Herdr, d2 and a POSIX shell do. It is tested on macOS and Linux; Windows is not supported.
+- Plans on another machine work too, when you open that machine's spaces in your Herdr. Your own computer needs the mod and d2, because it draws the diagrams. A saved change shows up within a few seconds.
 - There is one plan per worktree.
 - You can comment on boxes, arrows, views, steps and decisions, but not on a selected piece of text.
 - If you open the same plan in two Plan tabs, the last one to save its draft wins.
@@ -171,6 +172,8 @@ architect has no npm dependencies and makes no network requests. Diagrams are dr
 | `architect: command not found` | Add `~/.local/bin` to your `PATH`. |
 | "One step left" | The mod is there but the command isn't. Run the line the tab shows. |
 | "d2 was not found" | [Install d2](https://d2lang.com/tour/install), check that `d2 --version` works in a new terminal, and reopen the tab. |
+| "Can't read the plan on …" | Herdr can't reach that machine. Check it under Settings > Machines; the tab keeps trying. |
+| "Waiting for the plan" for a plan on another machine | If the card doesn't name that machine, the mod on your own computer is older than the plan's. Update it there. |
 | Blurry diagrams when zoomed in | Install librsvg, check that `rsvg-convert --version` works, and reopen the tab. |
 | "No agent linked" or "The agent that opened this plan is gone" | Send anyway. Herdr asks which agent should get the review. |
 | "No agent is running in that terminal" | The plan was opened from a plain shell, or the agent has stopped. Choose **Pick an agent**. A shell could run the review as commands. |

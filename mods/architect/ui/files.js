@@ -39,8 +39,14 @@ export async function writeText(path, text) {
   }
 }
 
-export async function exists(path) {
-  try { return (await exec("test", ["-s", path])).code === 0; } catch { return false; }
+export async function exists(path, on = null) {
+  try { return (await exec("test", ["-s", path], { on })).code === 0; } catch { return false; }
+}
+
+/** Writes a file outside the app's folder, here or on another machine: writeTextFile can do neither. */
+export async function writeOutside(path, text, on = null) {
+  const r = await exec("sh", ["-c", 'printf %s "$1" > "$2"', "architect", text, path], { on });
+  if (r.code !== 0) throw new Error((r.stderr || "the file could not be written").trim());
 }
 
 export function dirname(path) {
