@@ -76,7 +76,8 @@ describe("finding d2 and rsvg-convert", () => {
   test("a tool installed in a folder that is new on the shell's PATH is found without restarting the app", (t) => {
     const m = machine(t);
     const memory = {};
-    assert.equal(m.find({ loginShell: true, memory }).d2, null);
+    m.find({ loginShell: true, memory });
+    assert.ok(!memory.shellPath.includes(join(m.home, "new")), "the remembered PATH predates the new folder");
     script(m.env.SHELL, `PATH="${m.home}/new:$PATH"\nexec /bin/sh -c "$2"`);
     const d2 = script(join(m.home, "new/d2"), "exit 0");
     assert.equal(m.find({ loginShell: true, memory }).d2, d2);
