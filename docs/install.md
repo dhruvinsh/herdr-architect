@@ -30,7 +30,7 @@ architect was tested with Herdr 0.1.21 and d2 0.11.0.
 Ask an agent in a Herdr terminal:
 
 ```
-Add the mod at https://github.com/dhruvinsh/herdr-architect, run its setup, and install its skill where you load your skills from
+Add the mod at https://github.com/jordyvanvorselen/herdr-architect, run its setup, and install its skill where you load your skills from
 ```
 
 It reads [RECIPE.md](../RECIPE.md) and the files, copies the mod to `~/.config/herdr-app/mods/architect` and checks it. The setup links the `architect` command and adds the skill for the agents it knows. The agent then makes sure the skill is in its own skills folder, wherever that is. If it skipped the setup, run it yourself:
@@ -42,7 +42,7 @@ node ~/.config/herdr-app/mods/architect/bin/architect.mjs setup
 ### Do it yourself
 
 ```sh
-git clone https://github.com/dhruvinsh/herdr-architect.git
+git clone https://github.com/jordyvanvorselen/herdr-architect.git
 cd herdr-architect
 ./scripts/install.sh
 ```

@@ -30,13 +30,13 @@ rsvg-convert --version
 Then ask an agent in Herdr:
 
 ```
-Add the mod at https://github.com/dhruvinsh/herdr-architect, run its setup, and install its skill where you load your skills from
+Add the mod at https://github.com/jordyvanvorselen/herdr-architect, run its setup, and install its skill where you load your skills from
 ```
 
 Or do it yourself:
 
 ```sh
-git clone https://github.com/dhruvinsh/herdr-architect.git
+git clone https://github.com/jordyvanvorselen/herdr-architect.git
 cd herdr-architect
 ./scripts/install.sh
 ```
